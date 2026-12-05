@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Unit tests (unittest)
+        run: python -m unittest discover -s tests -t tests -v
+      - name: Unit tests (pytest)
+        run: python -m pytest
+      - name: Lint
+        run: python -m ruff check .
+
+  package:
+    name: build and install the wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: Install from the wheel in a clean venv
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install dist/*.whl
+          /tmp/venv/bin/grok-kit --version
+          /tmp/venv/bin/grok-kit presets
+      - name: CLI dry run needs no API key and no network
+        run: |
+          env -u XAI_API_KEY /tmp/venv/bin/grok-kit ask "hello" --dry-run | python -c "import json,sys; body=json.load(sys.stdin); assert body['json']['model'].startswith('grok'); print('dry run ok:', body['json']['model'])"
+
+  mcp:
+    name: MCP handshake over stdio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -e .
+      - name: Initialize and list tools
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+          | env -u XAI_API_KEY python -m grok_builders_kit serve > /tmp/mcp.jsonl
+          python - <<'PY'
+          import json, pathlib
+          lines = [json.loads(l) for l in pathlib.Path("/tmp/mcp.jsonl").read_text().splitlines() if l.strip()]
+          assert lines[0]["result"]["protocolVersion"] == "2024-11-05", lines[0]
+          tools = [t["name"] for t in lines[1]["result"]["tools"]]
+          assert tools == ["grok_ask", "grok_review", "grok_research"], tools
+          print("MCP ok:", tools)
+          PY
