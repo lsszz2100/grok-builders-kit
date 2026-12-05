@@ -493,7 +493,16 @@ class Grok:
         ``schema`` may be a schema mapping or a key of :data:`schemas.SCHEMAS`.
         """
 
-        resolved = SCHEMAS[schema] if isinstance(schema, str) else schema
+        if isinstance(schema, str):
+            try:
+                resolved = SCHEMAS[schema]
+            except KeyError:
+                available = ", ".join(sorted(SCHEMAS))
+                raise GrokConfigError(
+                    f"unknown schema {schema!r}; available schemas: {available}"
+                ) from None
+        else:
+            resolved = schema
         payload = self.build_request(
             prompt,
             system=system,

@@ -282,6 +282,13 @@ class StructuredOutputTests(unittest.TestCase):
         client, _, _ = make_client([FakeResponse(200, responses_payload(fenced))])
         self.assertEqual(client.structured("x", {"type": "object"}), {"a": 1})
 
+    def test_structured_rejects_an_unknown_schema_name(self):
+        client, transport, _ = make_client([])
+        with self.assertRaises(GrokConfigError) as ctx:
+            client.structured("x", "no-such-schema")
+        self.assertIn("unknown schema", str(ctx.exception))
+        self.assertEqual(transport.calls, [])
+
     def test_structured_rejects_non_json(self):
         client, _, _ = make_client([FakeResponse(200, responses_payload("not json at all"))])
         with self.assertRaises(GrokParseError):
