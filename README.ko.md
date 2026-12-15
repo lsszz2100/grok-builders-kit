@@ -1,5 +1,7 @@
 # grok-builders-kit (한국어 요약)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-lsszz2100-grok-builders-kit-a563213d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-lsszz2100-grok-builders-kit-a563213d)
+
 [English README](README.md) · [구조 설명](docs/architecture.md) · [예제](examples)
 
 Grok API를 터미널·파이썬 코드·MCP 클라이언트에서 바로 쓰는 도구 모음입니다. 런타임 의존성은 0개이고, 파이썬 3.9 이상이면 설치 즉시 동작합니다.
