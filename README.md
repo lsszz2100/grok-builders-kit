@@ -9,8 +9,11 @@
 [![Python](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776ab.svg)](pyproject.toml)
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20server-6b4fbb.svg)](docs/architecture.md)
+[![Listed in awesome-mcp-servers](https://img.shields.io/badge/awesome--mcp--servers-TensorBlock-6b4fbb.svg)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md)
 
 [English](README.md) · [한국어](README.ko.md) · [Architecture](docs/architecture.md) · [Examples](examples)
+
+> Listed in [TensorBlock's awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) under AI & LLM integration.
 
 </div>
 
