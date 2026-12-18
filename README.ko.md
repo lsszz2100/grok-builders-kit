@@ -1,5 +1,7 @@
 # grok-builders-kit (한국어 요약)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-lsszz2100-grok-builders-kit-a563213d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-lsszz2100-grok-builders-kit-a563213d)
+
 [English README](README.md) · [구조 설명](docs/architecture.md) · [예제](examples)
 
 [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) AI·LLM 통합 목록에 등재되어 있습니다.

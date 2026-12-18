@@ -11,6 +11,8 @@
 [![MCP](https://img.shields.io/badge/MCP-stdio%20server-6b4fbb.svg)](docs/architecture.md)
 [![Listed in awesome-mcp-servers](https://img.shields.io/badge/awesome--mcp--servers-TensorBlock-6b4fbb.svg)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-lsszz2100-grok-builders-kit-a563213d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-lsszz2100-grok-builders-kit-a563213d)
+
 [English](README.md) · [한국어](README.ko.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
 > Listed in [TensorBlock's awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) under AI & LLM integration.
