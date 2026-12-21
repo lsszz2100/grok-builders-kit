@@ -94,6 +94,7 @@ $ grok-kit ask "hello" --web --dry-run
 | Command | Purpose |
 | --- | --- |
 | `ask "<prompt>"` | one prompt, one answer (`--stream`, `--web`, `--x-search`, `--json`) |
+| `batch <path>` | Process JSONL in order (or use `-` for stdin). `grok-kit batch prompts.jsonl --out results.jsonl --fail-fast` |
 | `review <file\|->` | structured pre-merge review (`--focus`, `--language`) |
 | `research "<question>"` | live-web brief with sources (`--domains a,b`) |
 | `content "<topic>"` | Korean/English long-form writing; `--plan` returns an outline |
@@ -102,6 +103,11 @@ $ grok-kit ask "hello" --web --dry-run
 | `models` | list models visible to your key |
 | `doctor` | check config; `--check` calls `/models` |
 | `serve` | run the MCP server on stdio |
+
+Each batch line contains a JSON object such as `{"id":"a","prompt":"Hello","web":true}`.
+Only `prompt` is required. Omitted IDs become `null`. Blank lines and `#` comments
+are skipped. Lines over 1,048,576 characters fail individually. Use `--dry-run`
+to preview the request bodies without an API key.
 
 Common flags: `--model`, `--preset`, `--system`, `--temperature`,
 `--max-tokens`, `--json`, `--dry-run`, `--store` (off by default).

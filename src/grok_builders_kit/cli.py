@@ -11,9 +11,11 @@ import argparse
 import json
 import os
 import sys
+from contextlib import ExitStack
 from typing import Any, Dict, Optional, Sequence, TextIO
 
 from . import __version__
+from ._batch import run_batch
 from .client import API_KEY_ENV, DEFAULT_BASE_URL, DEFAULT_MODEL, Grok
 from .errors import GrokConfigError, GrokError, GrokParseError
 from .mcp_server import serve_stdio
@@ -31,9 +33,7 @@ def _read_text(path: str, stdin: TextIO) -> str:
 
 
 def _emit(payload: Any, *, as_json: bool, out: TextIO) -> None:
-    if as_json:
-        print(json.dumps(payload, ensure_ascii=False, indent=2), file=out)
-    elif isinstance(payload, str):
+    if isinstance(payload, str) and not as_json:
         print(payload, file=out)
     else:
         print(json.dumps(payload, ensure_ascii=False, indent=2), file=out)
@@ -103,6 +103,29 @@ def _common(prompt: str, args: argparse.Namespace, out: TextIO) -> int:
             for url in response.citations:
                 print(f"- {url}", file=out)
     return 0
+
+
+def cmd_batch(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
+    try:
+        with ExitStack() as stack:
+            source = stdin
+            if args.path != "-":
+                source = stack.enter_context(
+                    open(args.path, encoding="utf-8", errors="surrogateescape")
+                )
+            if args.out:
+                if (
+                    args.path != "-"
+                    and os.path.exists(args.out)
+                    and os.path.samefile(args.path, args.out)
+                ):
+                    raise GrokConfigError("batch input and output must be different files")
+                out = stack.enter_context(open(args.out, "w", encoding="utf-8"))
+            return run_batch(
+                _client(args), source, out, err, dry_run=args.dry_run, fail_fast=args.fail_fast
+            )
+    except OSError as exc:
+        raise GrokConfigError(str(exc)) from exc
 
 
 def cmd_ask(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
@@ -275,6 +298,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--store", action="store_true", default=False,
                         help="let the API keep the request/response (default: off)")
+    parser.add_argument("--dry-run", dest="batch_preview", action="store_true",
+                        help="preview batch request bodies without sending them")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add_call_flags(p: argparse.ArgumentParser) -> None:
@@ -285,6 +310,13 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--stream", action="store_true")
         p.add_argument("--json", action="store_true", help="machine-readable output")
         p.add_argument("--dry-run", action="store_true", help="print the request body and exit")
+
+    p_batch = sub.add_parser("batch", help="process JSONL prompts sequentially")
+    p_batch.add_argument("path", help="JSONL file or - for stdin")
+    p_batch.add_argument("--out", metavar="FILE", help="write JSONL results to FILE")
+    p_batch.add_argument("--fail-fast", action="store_true")
+    p_batch.add_argument("--dry-run", action="store_true", help="print request bodies only")
+    p_batch.set_defaults(func=cmd_batch)
 
     p_ask = sub.add_parser("ask", help="one prompt, one answer")
     p_ask.add_argument("prompt")
@@ -358,10 +390,14 @@ def main(
     err = stderr or sys.stderr
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.batch_preview:
+        if args.command != "batch":
+            parser.error("global --dry-run is only supported for batch")
+        args.dry_run = True
 
     try:
         func = args.func
-        if func in (cmd_review, cmd_extract):
+        if func in (cmd_review, cmd_extract, cmd_batch):
             return func(args, out, err, stdin)
         return func(args, out, err)
     except GrokConfigError as exc:

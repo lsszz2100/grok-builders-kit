@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "grok-builders-kit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Zero-dependency Python toolkit for the Grok API: streaming, structured outputs, live web/X search, presets, CLI, and an MCP server."
 readme = "README.md"
 requires-python = ">=3.9"

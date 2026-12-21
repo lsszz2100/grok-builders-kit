@@ -43,6 +43,7 @@ grok-kit research "최근 Grok API 변경 사항"
 | 명령 | 하는 일 |
 | --- | --- |
 | `ask` | 질문 하나, 답 하나 (`--stream`, `--web`, `--json`) |
+| `batch <path>` | JSONL 순차 처리 (표준 입력은 `-`). `grok-kit batch prompts.jsonl --out results.jsonl --fail-fast` |
 | `review` | 파일이나 diff를 구조화된 코드 리뷰로 (`--focus`, `--language`) |
 | `research` | 실시간 웹 검색 + 출처 URL |
 | `content` | 한국어·영어 장문 작성, `--plan`은 개요만 JSON으로 |
@@ -51,6 +52,11 @@ grok-kit research "최근 Grok API 변경 사항"
 | `models` | 키로 접근 가능한 모델 목록 |
 | `doctor` | 설정 점검, `--check`는 `/models` 호출 |
 | `serve` | MCP 서버 실행(stdio) |
+
+배치 입력은 한 줄에 `{"id":"a","prompt":"Hello","web":true}` 같은 JSON 객체 하나씩 작성합니다.
+`prompt`만 필수이고 생략한 ID는 `null`로 표시됩니다. 빈 줄과 `#` 주석은 건너뜁니다.
+1,048,576자를 초과한 줄은 개별 오류로 처리합니다. `--dry-run`으로 API 키 없이
+요청 본문을 미리 볼 수 있습니다.
 
 ## 파이썬에서
 

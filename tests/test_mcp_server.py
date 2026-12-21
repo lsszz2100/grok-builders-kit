@@ -74,6 +74,11 @@ class HandshakeTests(unittest.TestCase):
 
 
 class ToolTests(unittest.TestCase):
+    def test_non_object_tool_params_are_invalid_params(self):
+        srv, _ = server()
+        response = srv.handle(rpc("tools/call", ["bad"]))
+        self.assertEqual(response["error"]["code"], -32602)
+
     def test_tools_list_advertises_three_tools_with_schemas(self):
         srv, _ = server()
         tools = srv.handle(rpc("tools/list"))["result"]["tools"]

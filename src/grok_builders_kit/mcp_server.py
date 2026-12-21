@@ -165,6 +165,8 @@ class MCPServer:
         raise RpcError(-32601, f"method not found: {method}")
 
     def _call_tool(self, params: Mapping[str, Any]) -> Dict[str, Any]:
+        if not isinstance(params, Mapping):
+            raise RpcError(-32602, "tools/call params must be an object")
         name = params.get("name")
         arguments = params.get("arguments") or {}
         if not isinstance(name, str):
