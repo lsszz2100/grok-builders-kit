@@ -2,7 +2,7 @@
 
 [English README](README.md) · [구조 설명](docs/architecture.md) · [예제](examples)
 
-[TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) AI·LLM 통합 목록에 등재되어 있습니다.
+[TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) AI·LLM 통합 목록과 [Sagargupta16 awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) AI & ML 목록에 등재되어 있습니다.
 
 Grok API를 터미널·파이썬 코드·MCP 클라이언트에서 바로 쓰는 도구 모음입니다. 런타임 의존성은 0개이고, 파이썬 3.9 이상이면 설치 즉시 동작합니다.
 
