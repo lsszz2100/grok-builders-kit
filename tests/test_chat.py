@@ -10,8 +10,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from test_cli import run
 from fakes import FakeResponse, FakeTransport, responses_payload, sse
+from test_cli import run
+
 from grok_builders_kit import Grok
 from grok_builders_kit._chat import MAX_HISTORY_MESSAGES, _trim_history
 from grok_builders_kit.cli import main
