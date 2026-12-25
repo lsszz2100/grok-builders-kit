@@ -34,7 +34,7 @@ from .errors import (
 from .presets import Preset, get_preset, list_presets
 from .schemas import CODE_REVIEW_SCHEMA, CONTENT_BRIEF_SCHEMA, RESEARCH_BRIEF_SCHEMA, SCHEMAS
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "Grok",

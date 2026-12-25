@@ -16,6 +16,7 @@ from typing import Any, Dict, Optional, Sequence, TextIO
 
 from . import __version__
 from ._batch import run_batch
+from ._chat import run_chat
 from .client import API_KEY_ENV, DEFAULT_BASE_URL, DEFAULT_MODEL, Grok
 from .errors import GrokConfigError, GrokError, GrokParseError
 from .mcp_server import serve_stdio
@@ -49,10 +50,7 @@ def _client(args: argparse.Namespace) -> Grok:
     )
 
 
-def _common(prompt: str, args: argparse.Namespace, out: TextIO) -> int:
-    """Shared ask/research/content execution path."""
-
-    client = _client(args)
+def _call_options(args: argparse.Namespace) -> Dict[str, Any]:
     options: Dict[str, Any] = {}
     if args.system:
         options["system"] = args.system
@@ -62,14 +60,30 @@ def _common(prompt: str, args: argparse.Namespace, out: TextIO) -> int:
         options["temperature"] = args.temperature
     if args.max_tokens is not None:
         options["max_output_tokens"] = args.max_tokens
-    if getattr(args, "web", False):
+    for flag in ("web", "x_search"):
+        if getattr(args, flag, False):
+            options[flag] = True
+    return options
+
+
+def cmd_chat(args: argparse.Namespace, out: TextIO, err: TextIO, stdin: TextIO) -> int:
+    return run_chat(
+        _client(args), stdin, out, err, save=args.save, stream=args.stream,
+        dry_run=args.dry_run, **_call_options(args),
+    )
+
+
+def _common(prompt: str, args: argparse.Namespace, out: TextIO) -> int:
+    """Shared ask/research/content execution path."""
+
+    client = _client(args)
+    options = _call_options(args)
+    if options.pop("web", False):
         domains = [d.strip() for d in (args.domains or "").split(",") if d.strip()]
         options["web_search"] = {"allowed_domains": domains[:5]} if domains else True
-    if getattr(args, "x_search", False):
-        options["x_search"] = True
 
-    payload = client.build_request(prompt, **options)
     if args.dry_run:
+        payload = client.build_request(prompt, **options)
         _emit({"url": f"{client.base_url}/responses", "json": payload}, as_json=True, out=out)
         return 0
 
@@ -302,14 +316,22 @@ def build_parser() -> argparse.ArgumentParser:
                         help="preview batch request bodies without sending them")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    def add_call_flags(p: argparse.ArgumentParser) -> None:
+    def add_call_flags(p: argparse.ArgumentParser, *, allow_json: bool = True) -> None:
         p.add_argument("--preset", default=None, help="named system prompt (see `presets`)")
         p.add_argument("--system", default=None, help="override the system prompt")
         p.add_argument("--temperature", type=float, default=None)
         p.add_argument("--max-tokens", type=int, default=None, dest="max_tokens")
         p.add_argument("--stream", action="store_true")
-        p.add_argument("--json", action="store_true", help="machine-readable output")
-        p.add_argument("--dry-run", action="store_true", help="print the request body and exit")
+        if allow_json:
+            p.add_argument("--json", action="store_true", help="machine-readable output")
+        p.add_argument("--dry-run", action="store_true", help="preview requests without sending them")
+
+    p_chat = sub.add_parser("chat", help="interactive multi-turn chat (/help for commands)")
+    add_call_flags(p_chat, allow_json=False)
+    p_chat.add_argument("--web", action="store_true", help="enable live web search")
+    p_chat.add_argument("--x-search", action="store_true", help="enable X search")
+    p_chat.add_argument("--save", metavar="FILE", help="save Markdown on exit")
+    p_chat.set_defaults(func=cmd_chat)
 
     p_batch = sub.add_parser("batch", help="process JSONL prompts sequentially")
     p_batch.add_argument("path", help="JSONL file or - for stdin")
@@ -397,7 +419,7 @@ def main(
 
     try:
         func = args.func
-        if func in (cmd_review, cmd_extract, cmd_batch):
+        if func in (cmd_review, cmd_extract, cmd_batch, cmd_chat):
             return func(args, out, err, stdin)
         return func(args, out, err)
     except GrokConfigError as exc:

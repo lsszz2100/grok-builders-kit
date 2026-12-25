@@ -12,7 +12,7 @@
 [![Listed in awesome-mcp-servers](https://img.shields.io/badge/awesome--mcp--servers-TensorBlock-6b4fbb.svg)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md)
 [![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
 
-[English](README.md) · [한국어](README.ko.md) · [Architecture](docs/architecture.md) · [Examples](examples)
+**English** · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
 > Listed in [TensorBlock's awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) under AI & LLM integration, and in [Sagargupta16's awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) under AI & ML.
 
@@ -86,7 +86,7 @@ $ grok-kit ask "hello" --web --dry-run
 | Structured output | JSON Schema enforced by the API | parse instead of regex |
 | Live search | `web_search` / `x_search` server-side tools | current answers with citations |
 | 8 presets | reviewed system prompts | consistent output across a team |
-| `grok-kit` CLI | ask / review / research / content / extract | usable in 10 seconds |
+| `grok-kit` CLI | ask / interactive chat / batch / review / research / content / extract | usable in 10 seconds |
 | MCP server | 3 tools over stdio | agents can call Grok without code |
 | `--dry-run` | prints the request body | reviewable, testable, key-free |
 
@@ -95,6 +95,7 @@ $ grok-kit ask "hello" --web --dry-run
 | Command | Purpose |
 | --- | --- |
 | `ask "<prompt>"` | one prompt, one answer (`--stream`, `--web`, `--x-search`, `--json`) |
+| `chat` | interactive multi-turn REPL (`/help`, `/reset`, `/save`) |
 | `batch <path>` | Process JSONL in order (or use `-` for stdin). `grok-kit batch prompts.jsonl --out results.jsonl --fail-fast` |
 | `review <file\|->` | structured pre-merge review (`--focus`, `--language`) |
 | `research "<question>"` | live-web brief with sources (`--domains a,b`) |
@@ -120,6 +121,20 @@ git diff --cached | grok-kit review - --language python --json > review.json
 # Outline first, write second — cheaper than rewriting a bad draft
 grok-kit content "AI 코딩 강의를 처음 시작하는 사람" --plan
 ```
+
+Browse [templates](templates) for batch starters for code review, research and content planning.
+
+## Chat
+
+```sh
+grok-kit chat --stream --save session.md
+printf 'Hello\nSummarize our chat\n' | grok-kit chat --dry-run
+```
+
+`/help`, `/history`, `/reset` (`/new`), `/model [name]`, `/preset [name]`,
+`/system [text]`, `/save [FILE]`, `/exit` (`/quit`).
+
+Use `/system ""` to clear the override. Requests include the last 20 turns. Saving writes all turns since the last reset to a plain Markdown file.
 
 ## Library
 
@@ -283,7 +298,7 @@ python -m pytest
   capped by `max_backoff`.
 - **Presets are plain data.** You can read, copy, or override every system prompt.
 
-Not included yet: async client, image/video/voice endpoints, batching. Each is a
+Not included yet: async client, image/video/voice endpoints. Each is a
 small addition on top of this transport; the interfaces are already in place.
 
 ## Built for Grok for Builders

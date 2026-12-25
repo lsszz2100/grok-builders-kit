@@ -1,0 +1,3 @@
+{"id":"cache","preset":"code-review","prompt":"Review this Python cache for cross-user state leaks and suggest a regression test: def remember(key, value, cache={}): cache[key] = value; return cache"}
+{"id":"retry","preset":"code-review","prompt":"Review this retry policy. A worker retries every failed POST three times, including timeouts after a payment is accepted. Identify the highest-risk failure and propose a fix."}
+{"id":"mean","preset":"code-review","prompt":"Review this Python function for empty inputs and iterators. Suggest a minimal patch and tests: def mean(values): return sum(values) / len(values)"}

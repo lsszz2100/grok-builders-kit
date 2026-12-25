@@ -1,0 +1,3 @@
+{"id":"python","preset":"research-brief","web":true,"prompt":"Which Python versions still receive security fixes? Use the official release schedule and include dates."}
+{"id":"packaging","preset":"research-brief","web":true,"prompt":"What does the Python Packaging User Guide recommend for declaring optional dependencies in pyproject.toml? Include one example."}
+{"id":"stream","preset":"research-brief","web":true,"prompt":"How does a browser reconnect to a server-sent events stream? Compare MDN guidance with the HTML standard."}

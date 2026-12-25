@@ -1,6 +1,6 @@
 # grok-builders-kit (한국어 요약)
 
-[English README](README.md) · [구조 설명](docs/architecture.md) · [예제](examples)
+[English](README.md) · **한국어** · [中文](README.zh.md) · [日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
 [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) AI·LLM 통합 목록과 [Sagargupta16 awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) AI & ML 목록에 등재되어 있습니다.
 
@@ -8,7 +8,7 @@ Grok API를 터미널·파이썬 코드·MCP 클라이언트에서 바로 쓰는
 
 ## 무엇을 해결하나
 
-첫 호출은 어디서나 두 줄이면 됩니다. 문제는 그다음입니다. 재시도, `Retry-After` 존중, 스트리밍, CI가 파싱할 수 있는 JSON, 에이전트가 모델을 부르는 통로. 이 저장소는 그 "그다음"만 모아 작게 만들었습니다.
+첫 호출은 어디서나 두 줄이면 됩니다. 문제는 그다음입니다. 재시도, `Retry-After` 존중, 스트리밍, 멀티턴 대화(`chat`), CI가 파싱할 수 있는 JSON, 에이전트가 모델을 부르는 통로. 이 저장소는 그 "그다음"만 모아 작게 만들었습니다.
 
 공식 SDK를 이미 잘 쓰고 있다면 그대로 쓰셔도 됩니다. 이 도구는 의존성을 넣기 어려운 곳을 위해 있습니다. CI 러너, 폐쇄된 빌드 서버, `pipx` 환경, 파이썬 파일 하나만 허용하는 에이전트 샌드박스.
 
@@ -43,6 +43,7 @@ grok-kit research "최근 Grok API 변경 사항"
 | 명령 | 하는 일 |
 | --- | --- |
 | `ask` | 질문 하나, 답 하나 (`--stream`, `--web`, `--json`) |
+| `chat` | 대화형 멀티턴 REPL (`/help`, `/reset`, `/save`) |
 | `batch <path>` | JSONL 순차 처리 (표준 입력은 `-`). `grok-kit batch prompts.jsonl --out results.jsonl --fail-fast` |
 | `review` | 파일이나 diff를 구조화된 코드 리뷰로 (`--focus`, `--language`) |
 | `research` | 실시간 웹 검색 + 출처 URL |
@@ -57,6 +58,20 @@ grok-kit research "최근 Grok API 변경 사항"
 `prompt`만 필수이고 생략한 ID는 `null`로 표시됩니다. 빈 줄과 `#` 주석은 건너뜁니다.
 1,048,576자를 초과한 줄은 개별 오류로 처리합니다. `--dry-run`으로 API 키 없이
 요청 본문을 미리 볼 수 있습니다.
+
+[templates](templates)에서 코드 리뷰·조사·콘텐츠 기획용 배치 예제를 받을 수 있습니다.
+
+## 대화형 chat
+
+```sh
+grok-kit chat --stream --save session.md
+printf 'Hello\nSummarize our chat\n' | grok-kit chat --dry-run
+```
+
+`/help`, `/history`, `/reset` (`/new`), `/model [name]`, `/preset [name]`,
+`/system [text]`, `/save [FILE]`, `/exit` (`/quit`).
+
+`/system ""`로 시스템 지정을 해제합니다. 요청에는 최근 20턴이 포함되며, 저장하면 마지막 초기화 이후 모든 대화가 일반 Markdown 파일에 기록됩니다.
 
 ## 파이썬에서
 
@@ -113,7 +128,7 @@ make dryrun    # 실제 요청 본문 확인
 - `Retry-After`가 있으면 그 값을 따르고 `max_backoff`로 상한을 둡니다.
 - 프리셋은 읽고 고칠 수 있는 데이터입니다.
 
-아직 없는 것: 비동기 클라이언트, 이미지·영상·음성 엔드포인트, 배치. 전송 계층 위에 얹으면 되는 작은 일이라 인터페이스는 미리 열어 두었습니다.
+아직 없는 것: 비동기 클라이언트, 이미지·영상·음성 엔드포인트. 전송 계층 위에 얹으면 되는 작은 일이라 인터페이스는 미리 열어 두었습니다.
 
 ## 라이선스
 

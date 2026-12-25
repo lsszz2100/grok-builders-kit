@@ -51,7 +51,7 @@ DEFAULT_BASE_URL = "https://api.x.ai/v1"
 DEFAULT_MODEL = "grok-4.7"
 DEFAULT_TIMEOUT = 600.0
 API_KEY_ENV = "XAI_API_KEY"
-USER_AGENT = "grok-builders-kit/0.2.0 (+https://github.com/lsszz2100/grok-builders-kit)"
+USER_AGENT = "grok-builders-kit/0.3.0 (+https://github.com/lsszz2100/grok-builders-kit)"
 
 _RETRYABLE = (GrokTimeout, GrokNetworkError, GrokRateLimitError, GrokServerError)
 _FENCE = re.compile(r"^```[a-zA-Z0-9_-]*\s*|\s*```$")

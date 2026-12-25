@@ -1,0 +1,3 @@
+{"id":"intro","preset":"content-ko","prompt":"터미널을 처음 쓰는 독자에게 표준 입력과 파이프를 설명하는 글의 제목과 목차를 작성해 줘."}
+{"id":"practice","preset":"content-ko","prompt":"작은 JSONL 파일을 한 줄씩 검증하는 파이썬 실습 글을 기획해 줘. 각 단계에 예상 결과를 넣어 줘."}
+{"id":"testing","preset":"content-ko","prompt":"네트워크 없이 API 클라이언트를 테스트하는 개발 블로그 글을 기획해 줘. 실패 사례와 독자 연습 문제를 포함해 줘."}
