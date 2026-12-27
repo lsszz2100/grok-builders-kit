@@ -17,7 +17,7 @@ from typing import Any, Dict, Optional, Sequence, TextIO
 from . import __version__
 from ._batch import run_batch
 from ._chat import run_chat
-from .client import API_KEY_ENV, DEFAULT_BASE_URL, DEFAULT_MODEL, Grok
+from .client import ALT_API_KEY_ENV, API_KEY_ENV, DEFAULT_BASE_URL, DEFAULT_MODEL, Grok
 from .errors import GrokConfigError, GrokError, GrokParseError
 from .mcp_server import serve_stdio
 from .presets import list_presets
@@ -63,6 +63,11 @@ def _call_options(args: argparse.Namespace) -> Dict[str, Any]:
     for flag in ("web", "x_search"):
         if getattr(args, flag, False):
             options[flag] = True
+    images = getattr(args, "images", None)
+    if images:
+        options["images"] = images
+        if getattr(args, "image_detail", None):
+            options["image_detail"] = args.image_detail
     return options
 
 
@@ -274,16 +279,19 @@ def cmd_models(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
 
 
 def cmd_doctor(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
-    has_key = bool(os.environ.get(API_KEY_ENV))
+    primary = os.environ.get(API_KEY_ENV)
+    alternate = os.environ.get(ALT_API_KEY_ENV)
+    has_key = bool(primary or alternate)
     print(f"{PROG} {__version__}", file=out)
     print(f"python {sys.version.split()[0]}", file=out)
     print(f"base_url {args.base_url}", file=out)
     print(f"default model {args.model}", file=out)
-    print(f"{API_KEY_ENV} {'set' if has_key else 'MISSING'}", file=out)
+    print(f"{API_KEY_ENV} {'set' if primary else 'MISSING'}", file=out)
+    print(f"{ALT_API_KEY_ENV} {'set' if alternate else 'not set'}", file=out)
     if not has_key:
         print(
             "Create a key at https://console.x.ai and export "
-            f"{API_KEY_ENV}=... to make live calls.",
+            f"{API_KEY_ENV}=... (or {ALT_API_KEY_ENV}=...) to make live calls.",
             file=out,
         )
     if args.check:
@@ -345,6 +353,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_ask.add_argument("--web", action="store_true", help="enable live web search")
     p_ask.add_argument("--x-search", action="store_true", dest="x_search")
     p_ask.add_argument("--domains", default=None, help="comma separated, max 5")
+    p_ask.add_argument(
+        "--image",
+        action="append",
+        dest="images",
+        metavar="PATH|URL",
+        help="attach an image (repeatable): a JPEG/PNG/WebP/ICO file or an https URL",
+    )
+    p_ask.add_argument(
+        "--image-detail",
+        choices=("low", "high", "auto"),
+        default=None,
+        dest="image_detail",
+        help="image detail level (optional)",
+    )
     add_call_flags(p_ask)
     p_ask.set_defaults(func=cmd_ask)
 

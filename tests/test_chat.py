@@ -39,7 +39,7 @@ class ChatTests(unittest.TestCase):
                                  "안녕\n  \n다음")
         self.assertEqual((code, err), (0, ""))
         first, second = map(json.loads, out.splitlines())
-        self.assertEqual(first["url"], "https://api.x.ai/v1/responses")
+        self.assertEqual(first["url"], "https://api.grok.com/v1/responses")
         body = second["json"]
         self.assertEqual(body["input"], [{"role": "user", "content": "안녕"},
                                          {"role": "assistant", "content": "(dry-run)"},

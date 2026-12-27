@@ -34,7 +34,7 @@ class DryRunTests(unittest.TestCase):
             code, out, _ = run(["ask", "hello grok", "--dry-run"])
         self.assertEqual(code, 0)
         body = json.loads(out)
-        self.assertEqual(body["url"], "https://api.x.ai/v1/responses")
+        self.assertEqual(body["url"], "https://api.grok.com/v1/responses")
         self.assertEqual(body["json"]["model"], "grok-4.7")
         self.assertIs(body["json"]["store"], False)
         self.assertEqual(body["json"]["input"][-1], {"role": "user", "content": "hello grok"})

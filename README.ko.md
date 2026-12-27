@@ -29,11 +29,12 @@ PYTHONPATH=src python -m grok_builders_kit --help
 ## 30초 시작
 
 ```bash
-export XAI_API_KEY="xai-..."        # https://console.x.ai → API Keys
+export XAI_API_KEY="xai-..."        # https://console.x.ai → API Keys (GROK_API_KEY도 동작)
 
 grok-kit ask "이 에러 로그 원인만 짚어줘" --stream
 grok-kit review src/app.py --focus 동시성
 grok-kit research "최근 Grok API 변경 사항"
+grok-kit ask "이 스크린샷에 뭐가 있지?" --image shot.png --image-detail high
 ```
 
 키가 없어도 됩니다. 모든 명령에 `--dry-run`이 있어서, 실제로 전송될 요청 본문을 그대로 출력하고 끝납니다. 네트워크도 키도 필요 없습니다.
@@ -42,7 +43,7 @@ grok-kit research "최근 Grok API 변경 사항"
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `ask` | 질문 하나, 답 하나 (`--stream`, `--web`, `--json`) |
+| `ask` | 질문 하나, 답 하나 (`--stream`, `--web`, `--image PATH|URL`, `--image-detail low|high|auto`, `--json`) |
 | `chat` | 대화형 멀티턴 REPL (`/help`, `/reset`, `/save`) |
 | `batch <path>` | JSONL 순차 처리 (표준 입력은 `-`). `grok-kit batch prompts.jsonl --out results.jsonl --fail-fast` |
 | `review` | 파일이나 diff를 구조화된 코드 리뷰로 (`--focus`, `--language`) |
@@ -73,12 +74,32 @@ printf 'Hello\nSummarize our chat\n' | grok-kit chat --dry-run
 
 `/system ""`로 시스템 지정을 해제합니다. 요청에는 최근 20턴이 포함되며, 저장하면 마지막 초기화 이후 모든 대화가 일반 Markdown 파일에 기록됩니다.
 
+## 비전(이미지 이해)
+
+`grok-4.7`은 글과 이미지를 함께 받습니다. 로컬 파일, `https://` URL, `data:image/...` URL을 넘길 수 있고, 로컬 파일은 읽어서 base64 데이터 URL로 전송합니다(JPEG·PNG·WebP·ICO, 이미지당 25MiB까지 — API 제한).
+
+```sh
+grok-kit ask "이 에러 스크린샷에 뭐라고 쓰여 있어?" --image shot.png
+grok-kit ask "이 두 차트를 비교해줘" --image a.png --image b.png --image-detail high
+grok-kit ask "이 다이어그램 설명해줘" --image https://example.org/diagram.png
+```
+
+```python
+answer = grok.ask(
+    "이 스크린샷의 표를 읽어 CSV로 돌려줘.",
+    images=["shot.png"],
+    image_detail="high",
+)
+```
+
+요청 본문은 Responses API가 기대하는 모양대로, 한 user 메시지의 `input_text` 앞에 `input_image` 파트들이 옵니다. `detail`은 `low`, `high`, `auto` 중 선택이며 생략할 수 있습니다. `store`는 기본 `false`이고 이는 이미지 요청에 대해 xAI가 권장하는 설정입니다. MCP 도구 `grok_ask`도 `images`·`image_detail` 인자를 그대로 받습니다.
+
 ## 파이썬에서
 
 ```python
 from grok_builders_kit import Grok
 
-grok = Grok()                                  # XAI_API_KEY를 읽습니다
+grok = Grok()                                  # XAI_API_KEY(또는 GROK_API_KEY)를 읽습니다
 print(grok.ask("이 테스트가 왜 불안정한지 설명해줘").text)
 
 # 스키마가 보장되는 JSON
@@ -109,7 +130,7 @@ print(answer.text, answer.citations)
 }
 ```
 
-`grok_ask`, `grok_review`, `grok_research` 세 도구를 stdio 위 JSON-RPC 2.0으로 제공합니다. MCP SDK 없이 동작하므로 SDK를 설치할 수 없는 환경에서도 붙습니다.
+`grok_ask`, `grok_review`, `grok_research` 세 도구를 stdio 위 JSON-RPC 2.0으로 제공합니다. MCP SDK 없이 동작하므로 SDK를 설치할 수 없는 환경에서도 붙습니다. `grok_ask`는 `images`(파일 경로·URL 배열)와 `image_detail`도 받습니다.
 
 ## 테스트
 
@@ -123,12 +144,14 @@ make dryrun    # 실제 요청 본문 확인
 ## 설계 원칙
 
 - 런타임 의존성 0개. JSON API 하나에 `urllib`이면 충분합니다.
+- **새 API 호스트, 예전 호스트도 계속 동작.** 기본 base URL은 2026-12-17부터 Grok API의 새 주소인 `https://api.grok.com/v1`입니다. `api.x.ai`도 계속 지원되므로 `--base-url https://api.x.ai/v1`(`XAI_BASE_URL`)이나 `Grok(base_url="https://api.x.ai/v1")`로 쓸 수 있습니다. 키는 `XAI_API_KEY`에서 읽고, 비어 있으면 `GROK_API_KEY`를 씁니다.
+- **SDK 없이 비전 입력.** `images=`는 로컬 파일을 base64 데이터 URL로 읽어 `input_image` 파트로 넣고, 텍스트 경로는 그대로 둡니다.
 - `store`는 기본 `false`. 서버에 프롬프트를 남기지 않습니다. 필요할 때만 `--store`.
 - 4xx는 재시도하지 않습니다. 요청이 틀린 것이지 서버가 아픈 것이 아닙니다.
 - `Retry-After`가 있으면 그 값을 따르고 `max_backoff`로 상한을 둡니다.
 - 프리셋은 읽고 고칠 수 있는 데이터입니다.
 
-아직 없는 것: 비동기 클라이언트, 이미지·영상·음성 엔드포인트. 전송 계층 위에 얹으면 되는 작은 일이라 인터페이스는 미리 열어 두었습니다.
+아직 없는 것: 비동기 클라이언트, 이미지 생성·영상·음성 엔드포인트. 전송 계층 위에 얹으면 되는 작은 일이라 인터페이스는 미리 열어 두었습니다.
 
 ## 라이선스
 

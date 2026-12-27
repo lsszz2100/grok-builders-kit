@@ -53,7 +53,7 @@ class RequestShapeTests(unittest.TestCase):
     def test_ask_posts_to_responses_with_system_and_user_input(self):
         self.client.ask("hi", system="be terse")
         call = self.transport.calls[0]
-        self.assertEqual(call["url"], "https://api.x.ai/v1/responses")
+        self.assertEqual(call["url"], "https://api.grok.com/v1/responses")
         payload = call["payload"]
         self.assertEqual(payload["model"], "grok-4.7")
         self.assertEqual(
@@ -351,7 +351,7 @@ class LegacyChatTests(unittest.TestCase):
         client, transport, _ = make_client([FakeResponse(200, payload)])
         response = client.chat([{"role": "user", "content": "hi"}])
         self.assertEqual(response.text, "legacy")
-        self.assertEqual(transport.calls[0]["url"], "https://api.x.ai/v1/chat/completions")
+        self.assertEqual(transport.calls[0]["url"], "https://api.grok.com/v1/chat/completions")
         self.assertEqual(
             transport.calls[0]["payload"]["messages"], [{"role": "user", "content": "hi"}]
         )

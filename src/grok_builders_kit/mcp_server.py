@@ -42,6 +42,18 @@ TOOLS: List[Dict[str, Any]] = [
                     "description": "Enable Grok's live web search tool.",
                 },
                 "max_output_tokens": {"type": "integer"},
+                "images": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": (
+                        "Optional images: file paths, https URLs or data URLs "
+                        "(JPEG, PNG, WebP, ICO)."
+                    ),
+                },
+                "image_detail": {
+                    "type": "string",
+                    "description": "Optional image detail level: low, high or auto.",
+                },
             },
             "required": ["prompt"],
         },
@@ -203,6 +215,13 @@ class MCPServer:
             options["web_search"] = True
         if isinstance(arguments.get("max_output_tokens"), int):
             options["max_output_tokens"] = arguments["max_output_tokens"]
+        images = arguments.get("images")
+        if isinstance(images, list):
+            image_list = [item for item in images if isinstance(item, str) and item.strip()]
+            if image_list:
+                options["images"] = image_list
+                if isinstance(arguments.get("image_detail"), str):
+                    options["image_detail"] = arguments["image_detail"]
         response = self.client.ask(prompt, **options)
         text = response.text
         if response.citations:

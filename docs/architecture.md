@@ -77,10 +77,23 @@ second kind and keep going.
 
 - `store` defaults to **False**: prompts and completions are not retained by the
   API unless the caller opts in (`--store`, or `Grok(store=True)`).
-- The key is read from `XAI_API_KEY` only; it is never written to disk, logged,
-  or included in the `--dry-run` output (which prints the body, not the header).
+- The key is read from `XAI_API_KEY`, or `GROK_API_KEY` when the first is unset;
+  it is never written to disk, logged, or included in the `--dry-run` output
+  (which prints the body, not the header).
 - `--dry-run` works with no key at all, so the CLI can be explored before an
   account exists.
+- The default base URL is `https://api.grok.com/v1` (the Grok API host since
+  2026-12-17). `https://api.x.ai/v1` is still accepted through `base_url=`,
+  `--base-url` or `XAI_BASE_URL`.
+
+## Image input
+
+`build_request(..., images=[...], image_detail=...)` turns the final user message
+into a content-part list: `input_image` parts first, then the `input_text` prompt.
+A local file is read (25 MiB limit, JPEG/PNG/WebP/ICO) and encoded as a
+`data:<mime>;base64,...` URL; `https://` and `data:image/...` URLs pass through.
+The path is one function (`image_part`) shared by the CLI, the library and the
+MCP tool, so all three send the same body.
 
 ## Structured output
 

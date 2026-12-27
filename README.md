@@ -54,11 +54,12 @@ nothing else to install.
 ## Quick start
 
 ```bash
-export XAI_API_KEY="xai-..."        # https://console.x.ai → API Keys
+export XAI_API_KEY="xai-..."        # https://console.x.ai → API Keys (GROK_API_KEY also works)
 
 grok-kit ask "Explain this stack trace like I wrote it" --stream
 grok-kit review src/app.py --focus concurrency
 grok-kit research "What changed in the latest Grok API release?"
+grok-kit ask "What is in this screenshot?" --image shot.png --image-detail high
 ```
 
 No key yet? Every command has `--dry-run`, which prints the exact request body
@@ -67,7 +68,7 @@ and exits without a network call:
 ```bash
 $ grok-kit ask "hello" --web --dry-run
 {
-  "url": "https://api.x.ai/v1/responses",
+  "url": "https://api.grok.com/v1/responses",
   "json": {
     "model": "grok-4.7",
     "input": [{ "role": "user", "content": "hello" }],
@@ -85,6 +86,7 @@ $ grok-kit ask "hello" --web --dry-run
 | Streaming | SSE deltas, first token fast | terminal UX without buffering |
 | Structured output | JSON Schema enforced by the API | parse instead of regex |
 | Live search | `web_search` / `x_search` server-side tools | current answers with citations |
+| Image understanding | `input_image` parts: local file → base64 data URL, or https/data URL | ask about screenshots, charts and photos |
 | 8 presets | reviewed system prompts | consistent output across a team |
 | `grok-kit` CLI | ask / interactive chat / batch / review / research / content / extract | usable in 10 seconds |
 | MCP server | 3 tools over stdio | agents can call Grok without code |
@@ -94,7 +96,7 @@ $ grok-kit ask "hello" --web --dry-run
 
 | Command | Purpose |
 | --- | --- |
-| `ask "<prompt>"` | one prompt, one answer (`--stream`, `--web`, `--x-search`, `--json`) |
+| `ask "<prompt>"` | one prompt, one answer (`--stream`, `--web`, `--x-search`, `--image PATH|URL`, `--image-detail low|high|auto`, `--json`) |
 | `chat` | interactive multi-turn REPL (`/help`, `/reset`, `/save`) |
 | `batch <path>` | Process JSONL in order (or use `-` for stdin). `grok-kit batch prompts.jsonl --out results.jsonl --fail-fast` |
 | `review <file\|->` | structured pre-merge review (`--focus`, `--language`) |
@@ -136,6 +138,41 @@ printf 'Hello\nSummarize our chat\n' | grok-kit chat --dry-run
 
 Use `/system ""` to clear the override. Requests include the last 20 turns. Saving writes all turns since the last reset to a plain Markdown file.
 
+## Vision (image understanding)
+
+`grok-4.7` accepts images alongside text. Pass a local file, an `https://` URL or a
+`data:image/...` URL; local files are read and sent as a base64 data URL (JPEG, PNG,
+WebP or ICO; 25 MiB per image — the API limit).
+
+```sh
+grok-kit ask "What does this error screenshot say?" --image shot.png
+grok-kit ask "Compare these two charts" --image a.png --image b.png --image-detail high
+grok-kit ask "Describe this diagram" --image https://example.org/diagram.png
+```
+
+```python
+answer = grok.ask(
+    "Read the table in this screenshot and return it as CSV.",
+    images=["shot.png"],
+    image_detail="high",
+)
+```
+
+The request puts `input_image` parts ahead of the `input_text` prompt in one user
+message, the shape the Responses API expects:
+
+```json
+{"role": "user", "content": [
+  {"type": "input_image", "image_url": "data:image/png;base64,...", "detail": "high"},
+  {"type": "input_text", "text": "Read the table in this screenshot and return it as CSV."}
+]}
+```
+
+`detail` is `low`, `high` or `auto` and optional. `store` stays `false` by default,
+which is what xAI recommends for image requests. The MCP tool `grok_ask` takes the
+same `images` and `image_detail` arguments. A runnable script is in
+[examples/07_vision.py](examples/07_vision.py).
+
 ## Library
 
 ### Ask
@@ -143,7 +180,7 @@ Use `/system ""` to clear the override. Requests include the last 20 turns. Savi
 ```python
 from grok_builders_kit import Grok
 
-grok = Grok()                       # reads XAI_API_KEY
+grok = Grok()                       # reads XAI_API_KEY (or GROK_API_KEY)
 response = grok.ask("Why is this test flaky?", system="Be specific.")
 print(response.text)
 print(response.usage)               # {'input_tokens': ..., 'output_tokens': ...}
@@ -236,7 +273,7 @@ Tools exposed:
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
-| `grok_ask` | `prompt`, `preset?`, `system?`, `web_search?`, `max_output_tokens?` | text + sources |
+| `grok_ask` | `prompt`, `preset?`, `system?`, `web_search?`, `max_output_tokens?`, `images?`, `image_detail?` | text + sources |
 | `grok_review` | `code`, `language?`, `focus?` | JSON findings |
 | `grok_research` | `question`, `domains?` | answer + citations |
 
@@ -249,7 +286,7 @@ sandboxes that cannot install one.
 
 ```
 CLI (argparse) ──┐
-                 ├──► Grok client ──► Transport (urllib) ──► api.x.ai/v1/responses
+                 ├──► Grok client ──► Transport (urllib) ──► api.grok.com/v1/responses
 MCP (JSON-RPC) ──┘        │
                           └── presets.py · schemas.py
 ```
@@ -274,7 +311,7 @@ values, SSE framing, and CLI exit codes. Live calls are never part of CI.
 
 | Gate | What it proves |
 | --- | --- |
-| 90+ unit tests | client, streaming, presets, schemas, CLI, MCP |
+| 145 unit tests | client, streaming, vision, presets, schemas, CLI, MCP |
 | matrix: 3.9 → 3.13 | no version-specific syntax slips in |
 | `python -m build` + clean-venv install | the wheel actually works |
 | MCP handshake job | `initialize` and `tools/list` answer from a real process |
@@ -290,6 +327,13 @@ python -m pytest
 
 - **Zero runtime dependencies.** `urllib` is enough for a JSON API. Fewer moving
   parts to audit on a build machine.
+- **New API host, old host still accepted.** The default base URL is
+  `https://api.grok.com/v1` — the Grok API's home since 2026-12-17. `api.x.ai`
+  still works: pass `--base-url https://api.x.ai/v1` (or `XAI_BASE_URL`) or
+  `Grok(base_url="https://api.x.ai/v1")`. The key is read from `XAI_API_KEY`, or
+  `GROK_API_KEY` when the first is unset.
+- **Vision input without an SDK.** `images=` reads local files into base64 data
+  URLs and places them as `input_image` parts, leaving the text path untouched.
 - **`store: false` by default.** Prompts are not retained server-side unless you
   ask for it; `--store` is the opt-in.
 - **No silent retries on 4xx.** A 400 means the request is wrong, and retrying it
@@ -298,7 +342,7 @@ python -m pytest
   capped by `max_backoff`.
 - **Presets are plain data.** You can read, copy, or override every system prompt.
 
-Not included yet: async client, image/video/voice endpoints. Each is a
+Not included yet: async client, image generation, video and voice endpoints. Each is a
 small addition on top of this transport; the interfaces are already in place.
 
 ## Built for Grok for Builders

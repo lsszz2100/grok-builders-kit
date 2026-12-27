@@ -13,13 +13,13 @@ python -m pip install -e .
 printf 'Hello\n' | grok-kit chat --dry-run
 ```
 
-プレビューにキーは不要です。環境変数 `XAI_API_KEY` を設定し、`grok-kit chat --stream` で会話を始めます。
+プレビューにキーは不要です。環境変数 `XAI_API_KEY`（または `GROK_API_KEY`）を設定し、`grok-kit chat --stream` で会話を始めます。既定の API ホストは `https://api.grok.com/v1`（2026-12-17 からの Grok API の新しいホーム）です。旧ホスト `https://api.x.ai/v1` も引き続き使え、`--base-url` または `XAI_BASE_URL` で指定できます。
 
 ## CLI
 
 | コマンド | 主な機能 |
 |---|---|
-| `ask` | 単発の質問 |
+| `ask` | 単発の質問（`--image PATH|URL`、`--image-detail low|high|auto` で画像添付） |
 | `chat` | 対話モード（/help、/reset、/save） |
 | `batch` | JSONL の逐次処理 |
 | `review` | コードや差分のレビュー |
@@ -38,6 +38,22 @@ from grok_builders_kit import Grok
 
 print(Grok().ask("Hello").text)
 ```
+
+## ビジョン（画像理解）
+
+`grok-4.7` はテキストと一緒に画像を受け取れます。`--image` または `images=` にローカルファイル（自動で base64 データ URL になります）か `https://` URL を渡します。JPEG・PNG・WebP・ICO、1 枚 25 MiB まで。
+
+```sh
+grok-kit ask "このスクリーンショットには何が書いてある？" --image shot.png --image-detail high
+```
+
+```python
+from grok_builders_kit import Grok
+
+print(Grok().ask("この画像を説明して", images=["shot.png"]).text)
+```
+
+画像はユーザーメッセージ内の `input_text` の前に `input_image` パートとして入ります。`detail` は `low`・`high`・`auto` のいずれか（省略可）。`store` は既定で `false` で、画像リクエストに対して xAI が推奨する設定です。MCP ツール `grok_ask` も `images` と `image_detail` を受け付けます。
 
 ## MCP
 

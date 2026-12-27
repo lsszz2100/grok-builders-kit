@@ -14,12 +14,14 @@ surprises in what leaves the machine. Concretely:
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import random
 import re
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import (
     Any,
     Callable,
@@ -47,11 +49,22 @@ from .presets import Preset, get_preset
 from .schemas import SCHEMAS
 from .transport import HttpResponse, Transport, UrllibTransport
 
-DEFAULT_BASE_URL = "https://api.x.ai/v1"
+DEFAULT_BASE_URL = "https://api.grok.com/v1"
 DEFAULT_MODEL = "grok-4.7"
 DEFAULT_TIMEOUT = 600.0
 API_KEY_ENV = "XAI_API_KEY"
-USER_AGENT = "grok-builders-kit/0.3.0 (+https://github.com/lsszz2100/grok-builders-kit)"
+ALT_API_KEY_ENV = "GROK_API_KEY"
+USER_AGENT = "grok-builders-kit/0.4.0 (+https://github.com/lsszz2100/grok-builders-kit)"
+IMAGE_MAX_BYTES = 25 * 1024 * 1024
+IMAGE_DETAILS = ("low", "high", "auto")
+
+_IMAGE_MIME = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".ico": "image/x-icon",
+}
 
 _RETRYABLE = (GrokTimeout, GrokNetworkError, GrokRateLimitError, GrokServerError)
 _FENCE = re.compile(r"^```[a-zA-Z0-9_-]*\s*|\s*```$")
@@ -83,6 +96,68 @@ class StreamEvent:
 
 def _message(role: str, content: str) -> Dict[str, str]:
     return {"role": role, "content": content}
+
+
+def _sniff_image_mime(data: bytes) -> Optional[str]:
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data.startswith(b"\x00\x00\x01\x00"):
+        return "image/x-icon"
+    return None
+
+
+def image_part(
+    item: Union[str, "os.PathLike[str]", Mapping[str, Any]],
+    detail: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Turn a local path, URL, data URL or mapping into an ``input_image`` part.
+
+    Local files are read and sent as a base64 data URL (25 MiB API limit);
+    ``https://`` URLs and ``data:image/...`` URLs are passed through untouched.
+    """
+
+    if isinstance(item, Mapping):
+        url = item.get("image_url") or item.get("url")
+        if not isinstance(url, str) or not url.strip():
+            raise GrokConfigError("image mapping needs a 'url' or 'image_url' string")
+        image_url = url
+        chosen_detail = item.get("detail", detail)
+    elif isinstance(item, (str, os.PathLike)):
+        raw = os.fspath(item)
+        chosen_detail = detail
+        if raw.startswith(("https://", "http://", "data:image/")):
+            image_url = raw
+        else:
+            path = Path(raw)
+            if not path.is_file():
+                raise GrokConfigError(f"image file not found: {raw}")
+            try:
+                data = path.read_bytes()
+            except OSError as exc:
+                raise GrokConfigError(f"cannot read image {raw}: {exc}") from exc
+            if len(data) > IMAGE_MAX_BYTES:
+                raise GrokConfigError(
+                    f"image {raw} is {len(data)} bytes — over the 25 MiB API limit"
+                )
+            mime = _IMAGE_MIME.get(path.suffix.lower()) or _sniff_image_mime(data)
+            if not mime:
+                raise GrokConfigError(
+                    f"unsupported image type for {raw} (the API accepts JPEG, PNG, WebP and ICO)"
+                )
+            image_url = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+    else:
+        raise GrokConfigError("images must be file paths, URLs, data URLs or mappings")
+
+    if chosen_detail is not None and chosen_detail not in IMAGE_DETAILS:
+        raise GrokConfigError(f"image detail must be one of {', '.join(IMAGE_DETAILS)}")
+    part: Dict[str, Any] = {"type": "input_image", "image_url": image_url}
+    if chosen_detail:
+        part["detail"] = chosen_detail
+    return part
 
 
 def extract_output_text(payload: Mapping[str, Any]) -> str:
@@ -197,7 +272,7 @@ class Grok:
     """Client for the Grok API.
 
     Examples:
-        >>> grok = Grok()                        # reads XAI_API_KEY
+        >>> grok = Grok()                        # reads XAI_API_KEY or GROK_API_KEY
         >>> grok.ask("Summarise this diff.").text
     """
 
@@ -216,7 +291,12 @@ class Grok:
         sleep: Optional[Callable[[float], None]] = None,
         user_agent: str = USER_AGENT,
     ) -> None:
-        self.api_key = api_key or os.environ.get(API_KEY_ENV, "")
+        self.api_key = (
+            api_key
+            or os.environ.get(API_KEY_ENV)
+            or os.environ.get(ALT_API_KEY_ENV)
+            or ""
+        )
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout = timeout
@@ -246,10 +326,14 @@ class Grok:
         schema: Optional[Mapping[str, Any]] = None,
         schema_name: str = "result",
         schema_description: Optional[str] = None,
+        images: Optional[Sequence[Union[str, "os.PathLike[str]", Mapping[str, Any]]]] = None,
+        image_detail: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Build the JSON body for ``POST /v1/responses`` without sending it.
 
-        Presets supply defaults; explicit arguments always win.
+        Presets supply defaults; explicit arguments always win. ``images`` adds
+        ``input_image`` parts (local path, URL, or data URL) ahead of the text
+        prompt in the final user message.
         """
 
         chosen: Optional[Preset] = get_preset(preset) if preset else None
@@ -263,7 +347,7 @@ class Grok:
         if web_search is None and chosen is not None and chosen.web_search:
             web_search = True
 
-        input_items: List[Dict[str, str]] = []
+        input_items: List[Dict[str, Any]] = []
         if system:
             input_items.append(_message("system", system))
         for item in history or []:
@@ -272,7 +356,12 @@ class Grok:
             if not isinstance(content, str):
                 raise GrokConfigError("history items need string content")
             input_items.append(_message(role, content))
-        input_items.append(_message("user", prompt))
+        if images:
+            parts: List[Dict[str, Any]] = [image_part(item, image_detail) for item in images]
+            parts.append({"type": "input_text", "text": prompt})
+            input_items.append({"role": "user", "content": parts})
+        else:
+            input_items.append(_message("user", prompt))
 
         payload: Dict[str, Any] = {
             "model": model or self.model,
@@ -304,7 +393,7 @@ class Grok:
     def _headers(self, accept: str = "application/json") -> Dict[str, str]:
         if not self.api_key:
             raise GrokConfigError(
-                f"no API key: pass api_key=... or set {API_KEY_ENV} "
+                f"no API key: pass api_key=... or set {API_KEY_ENV} (or {ALT_API_KEY_ENV}) "
                 "(create one at https://console.x.ai)"
             )
         return {
