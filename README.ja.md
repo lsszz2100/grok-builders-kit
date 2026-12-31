@@ -2,6 +2,8 @@
 
 [English](README.md) · [한국어](README.ko.md) · [中文](README.zh.md) · **日本語** · [Architecture](docs/architecture.md) · [Examples](examples)
 
+[![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
+
 Grok API を端末、Python、MCP から利用するツール集です。Python 3.9 以上で動作し、実行時は標準ライブラリのみを使います。
 
 ## インストールと30秒での使い方
@@ -58,6 +60,10 @@ print(Grok().ask("この画像を説明して", images=["shot.png"]).text)
 ## MCP
 
 MCP クライアントの起動コマンドに `grok-kit serve` を指定すると、stdio 経由で質問、検索、コードレビューのツールを利用できます。
+
+## ⭐ 役に立ったら
+
+grok-builders-kit が役に立ったら **[リポジトリにスターを付けてください](https://github.com/lsszz2100/grok-builders-kit/stargazers)**。他のビルダーが見つける助けになります。バグやアイデアは [Issues](https://github.com/lsszz2100/grok-builders-kit/issues) へ。
 
 ## テスト
 

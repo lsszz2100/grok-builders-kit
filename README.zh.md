@@ -2,6 +2,8 @@
 
 [English](README.md) · [한국어](README.ko.md) · **中文** · [日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
+[![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
+
 通过命令行、Python 或 MCP 使用 Grok API。需要 Python 3.9+，运行时仅使用标准库。
 
 ## 安装与 30 秒上手
@@ -58,6 +60,10 @@ print(Grok().ask("描述这张图", images=["shot.png"]).text)
 ## MCP
 
 在 MCP 客户端中配置启动命令 `grok-kit serve`，通过 stdio 提供问答、搜索和代码审查工具。
+
+## ⭐ 如果对你有帮助
+
+如果 grok-builders-kit 对你有用，请 **[给仓库点个 Star](https://github.com/lsszz2100/grok-builders-kit/stargazers)**，帮助更多开发者发现它。问题和建议欢迎提到 [Issues](https://github.com/lsszz2100/grok-builders-kit/issues)。
 
 ## 测试
 

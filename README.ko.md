@@ -4,6 +4,8 @@
 
 [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) AI·LLM 통합 목록과 [Sagargupta16 awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) AI & ML 목록에 등재되어 있습니다.
 
+[![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
+
 Grok API를 터미널·파이썬 코드·MCP 클라이언트에서 바로 쓰는 도구 모음입니다. 런타임 의존성은 0개이고, 파이썬 3.9 이상이면 설치 즉시 동작합니다.
 
 ## 무엇을 해결하나
@@ -152,6 +154,10 @@ make dryrun    # 실제 요청 본문 확인
 - 프리셋은 읽고 고칠 수 있는 데이터입니다.
 
 아직 없는 것: 비동기 클라이언트, 이미지 생성·영상·음성 엔드포인트. 전송 계층 위에 얹으면 되는 작은 일이라 인터페이스는 미리 열어 두었습니다.
+
+## ⭐ 도움이 되었다면
+
+grok-builders-kit이 쓸모 있었다면 **[저장소에 별을 눌러 주세요](https://github.com/lsszz2100/grok-builders-kit/stargazers)** — 다른 빌더가 이 도구를 찾는 데 도움이 됩니다. 버그와 아이디어는 [Issues](https://github.com/lsszz2100/grok-builders-kit/issues)로 남겨 주세요.
 
 ## 라이선스
 

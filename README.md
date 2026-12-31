@@ -11,6 +11,7 @@
 [![MCP](https://img.shields.io/badge/MCP-stdio%20server-6b4fbb.svg)](docs/architecture.md)
 [![Listed in awesome-mcp-servers](https://img.shields.io/badge/awesome--mcp--servers-TensorBlock-6b4fbb.svg)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md)
 [![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
+[![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
 
 **English** · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
@@ -364,6 +365,10 @@ developers learning Claude Code, Codex, and AI security.
 If you are evaluating this repo: start with `make dryrun` (no key), then
 `grok-kit review` on this codebase's own `client.py`. Both are fast, and both
 show how the pieces fit.
+
+## ⭐ If this saves you a dependency
+
+If grok-builders-kit is useful to you, please **[star the repository](https://github.com/lsszz2100/grok-builders-kit/stargazers)** — it helps other builders find it. Bugs and ideas are welcome in [Issues](https://github.com/lsszz2100/grok-builders-kit/issues).
 
 ## License
 
