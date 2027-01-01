@@ -11,11 +11,12 @@
 [![MCP](https://img.shields.io/badge/MCP-stdio%20server-6b4fbb.svg)](docs/architecture.md)
 [![Listed in awesome-mcp-servers](https://img.shields.io/badge/awesome--mcp--servers-TensorBlock-6b4fbb.svg)](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md)
 [![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
+[![Listed in Awesome-MCP-Servers](https://img.shields.io/badge/awesome--mcp--servers-AIAnytime-6b4fbb.svg)](https://github.com/AIAnytime/Awesome-MCP-Servers)
 [![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
 
 **English** · [한국어](README.ko.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
-> Listed in [TensorBlock's awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) under AI & LLM integration, and in [Sagargupta16's awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) under AI & ML.
+> Listed in [TensorBlock's awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) under AI & LLM integration, in [Sagargupta16's awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) under AI & ML, and in [AIAnytime's Awesome-MCP-Servers](https://github.com/AIAnytime/Awesome-MCP-Servers) under developer tools.
 
 </div>
 

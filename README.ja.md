@@ -3,6 +3,7 @@
 [English](README.md) · [한국어](README.ko.md) · [中文](README.zh.md) · **日本語** · [Architecture](docs/architecture.md) · [Examples](examples)
 
 [![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
+[![Listed in Awesome-MCP-Servers](https://img.shields.io/badge/awesome--mcp--servers-AIAnytime-6b4fbb.svg)](https://github.com/AIAnytime/Awesome-MCP-Servers)
 
 Grok API を端末、Python、MCP から利用するツール集です。Python 3.9 以上で動作し、実行時は標準ライブラリのみを使います。
 

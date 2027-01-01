@@ -3,6 +3,7 @@
 [English](README.md) · [한국어](README.ko.md) · **中文** · [日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
 [![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
+[![Listed in Awesome-MCP-Servers](https://img.shields.io/badge/awesome--mcp--servers-AIAnytime-6b4fbb.svg)](https://github.com/AIAnytime/Awesome-MCP-Servers)
 
 通过命令行、Python 或 MCP 使用 Grok API。需要 Python 3.9+，运行时仅使用标准库。
 

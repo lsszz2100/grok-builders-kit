@@ -2,7 +2,7 @@
 
 [English](README.md) · **한국어** · [中文](README.zh.md) · [日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Examples](examples)
 
-[TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) AI·LLM 통합 목록과 [Sagargupta16 awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) AI & ML 목록에 등재되어 있습니다.
+[TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers/blob/main/docs/ai--llm-integration.md) AI·LLM 통합 목록과 [Sagargupta16 awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) AI & ML 목록, [AIAnytime Awesome-MCP-Servers](https://github.com/AIAnytime/Awesome-MCP-Servers) 개발자 도구 목록에 등재되어 있습니다.
 
 [![GitHub stars](https://img.shields.io/github/stars/lsszz2100/grok-builders-kit?style=social)](https://github.com/lsszz2100/grok-builders-kit/stargazers)
 
